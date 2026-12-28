@@ -95,6 +95,35 @@ a{color:inherit}
   .static-hero{display:grid;background:url("../assets/hero-ending.jpg") 50% 30%/cover no-repeat,var(--canvas)}
 }
 
+/* ---------- Instagram and Facebook ---------- */
+.nav-r{display:flex;align-items:center;gap:.5rem}
+.nav .ic{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--accent);border:1px solid rgba(212,162,76,.45);background:rgba(18,15,12,.45);transition:background .35s var(--ease),color .35s var(--ease)}
+.nav .ic:hover{background:var(--accent);color:#1a120a}
+.nav .ic svg{width:20px;height:20px}
+.social{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.4rem}
+.social a{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.6rem 1.15rem;border-radius:999px;border:1px solid rgba(212,162,76,.6);background:rgba(18,15,12,.55);color:var(--text-primary);font:500 .95rem/1 var(--body);text-decoration:none;text-shadow:none;transition:background .35s var(--ease),color .35s var(--ease)}
+.social a:hover{background:var(--accent);color:#1a120a}
+.social svg{width:19px;height:19px;color:var(--accent)}
+.social a:hover svg{color:inherit}
+
+/* ---------- phone scroll animation (pictures drawn on a canvas) ---------- */
+#heroPhone{display:none}
+@media (max-width:720px) and (max-aspect-ratio:2/3) and (prefers-reduced-motion:no-preference){
+  .phone-scrub .hero{display:block;height:320vh}
+  .phone-scrub .static-hero{display:none}
+  .phone-scrub .stage{height:100vh;height:100lvh}
+  .phone-scrub .frame video{display:none}
+  .phone-scrub #heroPhone{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .phone-scrub .scrim{background:linear-gradient(180deg,rgba(10,8,6,.35) 0%,rgba(10,8,6,0) 18%,rgba(10,8,6,0) 48%,rgba(10,8,6,.9) 100%)}
+  .phone-scrub .band{left:6vw;right:6vw;top:auto;max-width:none;bottom:calc(100vh - 100svh + 11svh);bottom:calc(100lvh - 100svh + 11svh)}
+  .phone-scrub .b4{bottom:calc(100vh - 100svh + 5svh);bottom:calc(100lvh - 100svh + 5svh)}
+  .phone-scrub .band .hl{font-size:clamp(2.1rem,9.4vw,3rem)}
+  .phone-scrub .band .sub{max-width:34ch}
+  .phone-scrub .chip{display:none}
+  .phone-scrub .cue,.phone-scrub .ring{bottom:calc(100lvh - 100svh + 2svh)}
+  .phone-scrub .cue span{height:22px}
+}
+
 /* ---------- shared section bits ---------- */
 section.s{position:relative;padding:clamp(5rem,11vw,9rem) clamp(16px,6vw,72px)}
 .wrap{max-width:1180px;margin:0 auto}
