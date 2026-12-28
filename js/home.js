@@ -34,7 +34,7 @@
 
   function heroProgress(){
     const r = hero.getBoundingClientRect();
-    const range = hero.offsetHeight - innerHeight;
+    const range = hero.offsetHeight - stage.offsetHeight;
     return range > 0 ? clamp(-r.top / range, 0, 1) : 0;
   }
 
@@ -86,7 +86,8 @@
     shown += (target - shown) * (1 - Math.pow(1 - 0.16, dt / 16.667));
     if (Math.abs(target - shown) < 0.0005){ shown = target; rafId = null; lastTick = 0; }
     else rafId = requestAnimationFrame(tick);
-    if (video.duration) requestSeek(shown * (video.duration - 0.05));
+    if (phoneOn) drawPhone(shown);
+    else if (video.duration) requestSeek(shown * (video.duration - 0.05));
     updateCaptions(shown);
   }
   function onScroll(){
@@ -94,6 +95,54 @@
     if (rafId === null && heroOnScreen) rafId = requestAnimationFrame(tick);
   }
   new IntersectionObserver(e => { heroOnScreen = e[0].isIntersecting; if (heroOnScreen) onScroll(); }).observe(hero);
+
+  /* ---------- phone animation: 96 pictures packed in one file ---------- */
+  const PHONE = matchMedia('(max-width:720px) and (max-aspect-ratio:2/3) and (prefers-reduced-motion:no-preference)');
+  const PHONE_URL = 'assets/hero-phone.bin?v=20261228a';
+  const canvas = document.getElementById('heroPhone'), ctx = canvas.getContext('2d');
+  const pics = []; let picCount = 0, picShown = -1, phoneOn = false, phoneInit = false;
+  function drawPhone(p){
+    if (!picCount) return;
+    let i = Math.round(p * (picCount - 1));
+    while (i > 0 && !pics[i]) i--;            // not loaded yet: use the nearest earlier picture
+    if (!pics[i] || i === picShown) return;
+    picShown = i; ctx.drawImage(pics[i], 0, 0, canvas.width, canvas.height);
+  }
+  function initPhoneOnce(){
+    if (phoneInit) return; phoneInit = true;
+    posterLayer.style.backgroundImage = "url('assets/hero-phone-start.jpg')";
+    requestAnimationFrame(loadRamp);
+    loadPhone().catch(() => {
+      if (pics.length > 20) return;           // enough arrived to be useful
+      document.documentElement.classList.remove('phone-scrub'); applyHeroMode();
+    });
+  }
+  async function loadPhone(){
+    const res = await fetch(PHONE_URL);
+    if (!res.ok) throw new Error('phone ' + res.status);
+    const reader = res.body.getReader();
+    let buf = new Uint8Array(2400000), got = 0, sizes = null, at = 0, n = 0;
+    for (;;){
+      const { done, value } = await reader.read();
+      if (value){
+        if (got + value.length > buf.length){ const b = new Uint8Array((got + value.length) * 2); b.set(buf.subarray(0, got)); buf = b; }
+        buf.set(value, got); got += value.length;
+      }
+      if (!sizes && got >= 4){
+        const dv = new DataView(buf.buffer), c = dv.getUint32(0, true);
+        if (got >= 4 + c * 4){ sizes = Array.from({ length: c }, (_, i) => dv.getUint32(4 + i * 4, true)); at = 4 + c * 4; picCount = c; }
+      }
+      while (sizes && n < sizes.length && got >= at + sizes[n]){
+        pics[n] = await createImageBitmap(new Blob([buf.slice(at, at + sizes[n])], { type: 'image/jpeg' }));
+        at += sizes[n]; n++;
+        if (n === 1 || Math.round(shown * (picCount - 1)) >= n - 1) drawPhone(shown);
+        if (n % 6 === 0) ring.style.setProperty('--ld', Math.round(126 * (1 - n / sizes.length)));
+      }
+      if (done) break;
+    }
+    if (!sizes || n < sizes.length) throw new Error('phone file incomplete');
+    ring.style.setProperty('--ld', 0); ring.classList.add('done'); cueOn = null; updateCaptions(shown);
+  }
 
   let heroInit = false;
   function initHeroOnce(){
@@ -147,7 +196,7 @@
   let scrubOn = false;
   function enableScrub(){
     if (scrubOn) return; scrubOn = true;
-    initHeroOnce();
+    phoneOn ? initPhoneOnce() : initHeroOnce();
     addEventListener('scroll', onScroll, { passive: true });
     bands.forEach(b => { b.op = -1; b.k = -1; b.live = null; });
     unpinFinalStates();
@@ -160,7 +209,12 @@
     removeEventListener('scroll', onScroll);
     if (rafId !== null){ cancelAnimationFrame(rafId); rafId = null; }
   }
-  function applyHeroMode(){ GATES.some(q => matchMedia(q).matches) ? disableScrub() : enableScrub(); }
+  function applyHeroMode(){
+    const phone = PHONE.matches && document.documentElement.classList.contains('phone-scrub');
+    if (phone !== phoneOn){ disableScrub(); phoneOn = phone; }
+    !phone && GATES.some(q => matchMedia(q).matches) ? disableScrub() : enableScrub();
+  }
+  PHONE.addEventListener('change', applyHeroMode);
   const MQLS = GATES.map(q => matchMedia(q));
   MQLS.forEach(m => m.addEventListener('change', applyHeroMode));
 
