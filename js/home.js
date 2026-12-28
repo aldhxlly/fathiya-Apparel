@@ -144,6 +144,44 @@
     ring.style.setProperty('--ld', 0); ring.classList.add('done'); cueOn = null; updateCaptions(shown);
   }
 
+  /* ---------- phones: the first swipe up plays the whole animation ----------
+     Swiping up again while it plays changes nothing. A tap or a swipe down hands control back. */
+  const PLAY_MS = 6500;                       // how long the full animation takes
+  let played = false, playing = false, swallow = false, startY = 0, startX = 0;
+  function playHero(){
+    played = playing = true;
+    const top = hero.getBoundingClientRect().top + scrollY, from = heroProgress();
+    let p = from, last = 0, waited = 0;
+    requestAnimationFrame(function step(now){
+      if (!playing) return;
+      const dt = last ? Math.min(50, now - last) : 16; last = now;
+      const next = Math.min(1, p + dt / PLAY_MS);
+      const ready = picCount ? (pics.length - 1) / (picCount - 1) : 0;
+      if (next > ready && waited < 4000) waited += dt;   // slow internet: wait a little for the pictures
+      else p = next;
+      const range = hero.offsetHeight - stage.offsetHeight;
+      scrollTo({ top: Math.ceil(top + range * p), behavior: 'instant' });
+      if (p < 1) requestAnimationFrame(step); else playing = false;
+    });
+  }
+  addEventListener('touchstart', e => {
+    startY = e.touches[0].clientY; startX = e.touches[0].clientX; swallow = false;
+  }, { passive: true });
+  hero.addEventListener('touchmove', e => {
+    if (!phoneOn || !scrubOn || e.touches.length > 1) return;
+    const up = startY - e.touches[0].clientY, side = Math.abs(startX - e.touches[0].clientX);
+    if (!swallow){
+      if (playing && up < 0){ playing = false; return; }
+      if (up <= 0 || up < side) return;
+      if (!playing && (played || heroProgress() > 0.02)) return;
+      if (!e.cancelable) return;
+      swallow = true;
+      if (!playing) playHero();
+    }
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  addEventListener('touchend', () => { if (playing && !swallow) playing = false; }, { passive: true });
+
   let heroInit = false;
   function initHeroOnce(){
     if (heroInit) return; heroInit = true;

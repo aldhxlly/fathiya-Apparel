@@ -35,7 +35,7 @@
   cat.products.forEach((p, i) => { p.style = i + 1; p.isNew = NEW.has(i + 1); });
   const rank = p => p.isNew ? cat.newArrivals.indexOf(p.style) - 1000 : p.style;
   const list = cat.products.filter(p => !(cat.removed || []).includes(p.style)).sort((a, b) => rank(a) - rank(b));
-  const badge = p => p.isNew ? '<span class="na-badge">New arrivals</span>' : '';
+  const badge = p => p.isNew ? '<span class="na-badge">New</span>' : '';
   {
     document.body.classList.add('photo-only');
     grid.innerHTML = list.map((p, i) => {
@@ -44,9 +44,9 @@
       const msg = C.message(cat, p, p.style) + ' ' + photoUrl;
       return `
     <li class="prod" style="--i:${i}">
-      <a class="ph" style="--i:${i}" href="${wa(msg)}" target="_blank" rel="noopener" aria-label="Ask about ${esc(what)} style ${p.style} on WhatsApp${p.isNew ? ', new arrival' : ''}">${badge(p)}
+      <a class="ph" style="--i:${i}" href="${wa(msg)}" target="_blank" rel="noopener" aria-label="Ask about ${esc(what)} style ${p.style} on WhatsApp${p.isNew ? ', new' : ''}">${badge(p)}
         <svg viewBox="0 0 120 160" aria-hidden="true">${cat.icon}</svg>
-        <img src="${esc(p.photo)}?v=20261228a" alt="${esc(p.label || cat.name.replace(/s$/, ''))} style ${p.style}" loading="${i < 6 ? 'eager' : 'lazy'}" onerror="this.remove()">
+        <img src="${esc(p.photo)}?v=20261228b" alt="${esc(p.label || cat.name.replace(/s$/, ''))} style ${p.style}" loading="${i < 6 ? 'eager' : 'lazy'}" onerror="this.remove()">
         <span class="wa-badge" aria-hidden="true">${WA_ICON}<span>Ask on WhatsApp</span></span>
       </a>${p.label ? `<p class="cap">${esc(p.label)}</p>` : ''}
     </li>`;

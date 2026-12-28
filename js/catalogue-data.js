@@ -4,8 +4,8 @@
   (for example assets/catalogue/abayas-01.jpg). Until then the gold drawing shows.
   names: [...]  (in style order) is the name shown under each photo,
   or  details: { 23: 'Name' }  to name single styles. No prices are shown on the site.
-  To mark New arrivals: add  newArrivals: [3, 7]  to a category (style numbers).
-  Those items get a "New arrivals" badge and show first.
+  To mark new items: add  newArrivals: [3, 7]  to a category (style numbers).
+  Those items get a "New" badge and show first.
   To take an item off the site: add  removed: [13]  (style numbers). The others keep their numbers.
 */
 (function () {
