@@ -27,5 +27,5 @@ but the opening video may not play that way.)
 BEFORE GOING LIVE
   - Phone number: every WhatsApp button uses 0722 801 020.
   - Opening hours: add them in index.html (search for OPENING HOURS).
-  - Web address: link previews use https://aldhxlly.github.io/fathiya-apparel/
+  - Web address: link previews use https://aldhxlly.github.io/fathiya-Apparel/
     Change it at the top of index.html and catalogue.html if yours is different.
