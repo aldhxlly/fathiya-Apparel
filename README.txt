@@ -7,6 +7,7 @@ CSS
   css/home.css          Look of the home page
   css/catalogue.css     Look of the product pages
 JAVASCRIPT
+  js/phone-check.js     Decides if a phone gets the scroll animation
   js/home.js            Opening video, scrolling effects, order form
   js/offer.js           New Year coupon
   js/coupon-links.js    Adds the coupon code to WhatsApp messages
@@ -26,5 +27,5 @@ but the opening video may not play that way.)
 BEFORE GOING LIVE
   - Phone number: every WhatsApp button uses 0722 801 020.
   - Opening hours: add them in index.html (search for OPENING HOURS).
-  - Web address: link previews use https://www.fathiyaapparel.co.ke/
+  - Web address: link previews use https://aldhxlly.github.io/fathiya-apparel/
     Change it at the top of index.html and catalogue.html if yours is different.
