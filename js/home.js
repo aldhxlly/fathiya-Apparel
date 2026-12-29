@@ -146,7 +146,7 @@
 
   /* ---------- phones: the first swipe up plays the whole animation ----------
      Swiping up again while it plays changes nothing. A tap or a swipe down hands control back. */
-  const PLAY_MS = 6500;                       // how long the full animation takes
+  const PLAY_MS = 3500;                       // how long the full animation takes
   let played = false, playing = false, swallow = false, startY = 0, startX = 0;
   function playHero(){
     played = playing = true;
@@ -157,7 +157,7 @@
       const dt = last ? Math.min(50, now - last) : 16; last = now;
       const next = Math.min(1, p + dt / PLAY_MS);
       const ready = picCount ? (pics.length - 1) / (picCount - 1) : 0;
-      if (next > ready && waited < 4000) waited += dt;   // slow internet: wait a little for the pictures
+      if (next > ready && waited < 1500) waited += dt;   // slow internet: wait a little for the pictures
       else p = next;
       const range = hero.offsetHeight - stage.offsetHeight;
       scrollTo({ top: Math.ceil(top + range * p), behavior: 'instant' });
